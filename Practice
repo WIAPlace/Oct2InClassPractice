@@ -1,0 +1,104 @@
+-- Shooter Game --===============================================================================
+function love.load() -- Load --------------------------------------------------------------------
+    love.graphics.setBackgroundColor(0.21,0.67,0.97)
+
+    bullets = {}
+    bulletSpeed = 300
+
+    player = {x=250, y=250, width = 15, height = 15}
+    monster = {x=500,y=500, width = 15, height = 15}
+
+    math.randomseed(os.time())
+end
+
+function love.update(dt) -- Update --------------------------------------------------------------
+    for i,v in ipairs(bullets) do -- Bullets controls --------------
+        v.x = v.x + (v.dx * dt)
+        v.y = v.y + (v.dy * dt)
+
+        -- Checking to see if bullet is in the monster,
+        --              with their height and witdth
+        if v.x >= monster.x and v.x<=(monster.x+monster.width) and
+        v.y >= monster.y and v.y <=(monster.y+monster.height) then
+            -- monster hit
+            monster.x = math.random(0,600)
+            monster.y = math.random(0,600)
+        end
+    end ------------------------------------------------------------
+
+    -- Player Controlls ------------------------
+    if love.keyboard.isDown("d") then -- right
+        player.x = player.x + 50 * dt
+    end
+    if love.keyboard.isDown("a") then -- left
+        player.x = player.x - 50 * dt
+    end
+    if love.keyboard.isDown("w") then -- up
+        player.y = player.y - 50 * dt
+    end
+    if love.keyboard.isDown("s") then -- down
+        player.y = player.y + 50 * dt
+    end
+    ---------------------------------------------
+end
+
+function love.draw() -- Draw --------------------------------------------------------------------
+    love.graphics.setColor(1,1,1)
+    love.graphics.rectangle("fill",player.x,player.y,player.width,player.height) -- Player
+
+    love.graphics.setColor(0.8,0.1,0.1)
+    love.graphics.rectangle("fill",monster.x, monster.y, monster.width, monster.height)
+
+    love.graphics.setColor(0.5,0.5,0.5) -- Bullets
+    for i,v in ipairs(bullets) do
+        love.graphics.circle("fill", v.x, v.y, 3)
+    end
+end
+
+function love.mousepressed(x,y,button) -- Mouse Pressed ------------------------------------------
+    if button == 1 then
+        local startX = player.x + player.width/2
+        local startY = player.y + player.height/2
+        local mouseX = x
+        local mouseY = y
+
+        local angle = math.atan2((mouseY-startY),(mouseX-startX))
+
+        local bulletDX = bulletSpeed * math.cos(angle)
+        local bulletDY = bulletSpeed * math.sin(angle)
+
+        table.insert(bullets,{x = startX, y= startY, dx=bulletDX, dy=bulletDY})
+    end
+end
+--================================================================================================
+/////////////////////////////////////////////////////////////////////////////////////////////////////
+-- Dice Game --===================================================================================
+function love.load() --==========================
+	diceRoll = 0
+	die = {
+		love.graphics.newImage("dieRed1.png"),
+		love.graphics.newImage("dieRed2.png"),
+		love.graphics.newImage("dieRed3.png"),
+		love.graphics.newImage("dieRed4.png"),
+		love.graphics.newImage("dieRed5.png"),
+		love.graphics.newImage("dieRed6.png")
+	}
+end--============================================
+
+function love.keypressed(key)--=================================================
+	if key == "space" then
+		math.randomseed(os.time()); math.random(); math.random(); math.random() 
+		diceRoll = math.random(1,#die) -- #die = length of die list
+	end
+end--===========================================================================
+
+function love.update(dt) --======================
+
+end--============================================
+
+function love.draw()--===========================
+	if diceRoll > 0 then
+		love.graphics.draw(die[diceRoll], 0,0)
+	end
+end--============================================
+--=================================================================================================
